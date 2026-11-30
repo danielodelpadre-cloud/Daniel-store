@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secure Chat</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 15px;
+    font-family: Arial, sans-serif;
+    background: #101827;
+    color: white;
+}
+
+.container {
+    max-width: 650px;
+    margin: 20px auto;
+    padding: 22px;
+    background: #1e293b;
+    border-radius: 16px;
+}
+
+h1 {
+    text-align: center;
+    color: #38bdf8;
+}
+
+h2 {
+    color: #38bdf8;
+    margin-top: 25px;
+}
+
+p {
+    color: #cbd5e1;
+    line-height: 1.6;
+}
+
+label {
+    display: block;
+    margin: 17px 0 8px;
+    font-weight: bold;
+}
+
+textarea, input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #475569;
+    border-radius: 9px;
+    background: #0f172a;
+    color: white;
+    font-size: 15px;
+}
+
+textarea {
+    min-height: 105px;
+    resize: vertical;
+    overflow-wrap: anywhere;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 11px;
+    border: none;
+    border-radius: 9px;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:active {
+    opacity: .75;
+}
+
+.normal {
+    background: #16834a;
+}
+
+.whatsapp {
+    background: #16834a;
+}
+
+.sms {
+    background: #2563a8;
+}
+
+.encrypt {
+    background: #0284c7;
+}
+
+.secure {
+    background: #7c3aed;
+}
+
+.decrypt {
+    background: #0891b2;
+}
+
+.secondary {
+    background: #475569;
+}
+
+.share-title {
+    margin-top: 18px;
+    font-weight: bold;
+    color: #cbd5e1;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+hr {
+    margin: 28px 0;
+    border: 0;
+    border-top: 1px solid #475569;
+}
+
+#status {
+    margin-top: 20px;
+    padding: 13px;
+    background: #0f172a;
+    border-radius: 8px;
+    color: #38bdf8;
+    overflow-wrap: anywhere;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 25px;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+@media(max-width:400px) {
+    .container {
+        padding: 15px;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🔐 Secure Chat</h1>
+
+<p>
+Send normal messages or encrypt private messages
+using AES-256-GCM.
+</p>
+
+<!-- NORMAL MESSAGE -->
+
+<h2>💬 Normal Message</h2>
+
+<label>Write Your Message</label>
+
+<textarea id="message"
+placeholder="Write your message here..."></textarea>
+
+<div class="share-title">
+Choose where to send your message:
+</div>
+
+<div class="grid">
+
+<button class="whatsapp"
+onclick="sendNormalWhatsApp()">
+🟢 WhatsApp
+</button>
+
+<button class="sms"
+onclick="sendNormalSMS()">
+💬 SMS Messages
+</button>
+
+</div>
+
+<button class="secondary"
+onclick="copyTextFrom('message')">
+Copy Normal Message
+</button>
+
+<hr>
+
+<!-- ENCRYPTION -->
+
+<h2>🔒 Message Encryption</h2>
+
+<label>Write Your Private Message</label>
+
+<textarea id="privateMessage"
+placeholder="Write your private message..."></textarea>
+
+<label>Shared Password</label>
+
+<input type="password"
+id="password"
+placeholder="Enter strong shared password">
+
+<button class="encrypt"
+onclick="encryptMessage()">
+🔐 Encrypt Message
+</button>
+
+<label>Encrypted Message</label>
+
+<textarea id="encrypted"
+placeholder="Encrypted message appears here..."></textarea>
+
+<div class="share-title">
+Send your encrypted message:
+</div>
+
+<div class="grid">
+
+<button class="whatsapp"
+onclick="sendEncryptedWhatsApp()">
+🟢 WhatsApp
+</button>
+
+<button class="sms"
+onclick="sendEncryptedSMS()">
+💬 SMS Messages
+</button>
+
+</div>
+
+<button class="secondary"
+onclick="copyTextFrom('encrypted')">
+Copy Encrypted Message
+</button>
+
+<hr>
+
+<!-- DECRYPTION -->
+
+<h2>🔓 Decryption</h2>
+
+<label>Paste Encrypted Message</label>
+
+<textarea id="ciphertext"
+placeholder="Paste received encrypted message here..."></textarea>
+
+<label>Enter Shared Password</label>
+
+<input type="password"
+id="decryptPassword"
+placeholder="Enter correct password">
+
+<button class="decrypt"
+onclick="decryptMessage()">
+🔓 Decrypt Message
+</button>
+
+<label>Original Message</label>
+
+<textarea id="decrypted"
+readonly
+placeholder="Original message appears here..."></textarea>
+
+<button class="secondary"
+onclick="copyTextFrom('decrypted')">
+Copy Original Message
+</button>
+
+<div id="status">
+System ready.
+</div>
+
+<div class="footer">
+Secure Chat | AES-256-GCM | Version 2.0
+</div>
+
+</div>
+
+<script>
+
+// ==================================
+// BASE64 FUNCTIONS
+// ==================================
+
+function toBase64(bytes) {
+
+    let binary = "";
+
+    for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+    }
+
+    return btoa(binary);
+}
+
+function fromBase64(value) {
+
+    const binary = atob(value);
+    const bytes = new Uint8Array(binary.length);
+
+    for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+    }
+
+    return bytes;
+}
+
+// ==================================
+// CREATE ENCRYPTION KEY
+// ==================================
+
+async function createKey(password, salt) {
+
+    const encoder = new TextEncoder();
+
+    const passwordKey = await crypto.subtle.importKey(
+        "raw",
+        encoder.encode(password),
+        "PBKDF2",
+        false,
+        ["deriveKey"]
+    );
+
+    return crypto.subtle.deriveKey(
+        {
+            name: "PBKDF2",
+            salt: salt,
+            iterations: 310000,
+            hash: "SHA-256"
+        },
+        passwordKey,
+        {
+            name: "AES-GCM",
+            length: 256
+        },
+        false,
+        ["encrypt", "decrypt"]
+    );
+}
+
+// ==================================
+// ENCRYPT MESSAGE
+// ==================================
+
+async function encryptMessage() {
+
+    try {
+
+        if (!window.crypto || !crypto.subtle) {
+            throw new Error(
+                "Secure HTTPS connection is required."
+            );
+        }
+
+        const message =
+            document.getElementById("privateMessage").value;
+
+        const password =
+            document.getElementById("password").value;
+
+        if (!message.trim() || !password) {
+            throw new Error("Enter message and password.");
+        }
+
+        if (password.length < 12) {
+            throw new Error(
+                "Password must have at least 12 characters."
+            );
+        }
+
+        const encoder = new TextEncoder();
+
+        const salt = crypto.getRandomValues(
+            new Uint8Array(16)
+        );
+
+        const iv = crypto.getRandomValues(
+            new Uint8Array(12)
+        );
+
+        const key = await createKey(password, salt);
+
+        const encryptedData = await crypto.subtle.encrypt(
+            {
+                name: "AES-GCM",
+                iv: iv
+            },
+            key,
+            encoder.encode(message)
+        );
+
+        const packageData = {
+            version: 1,
+            algorithm: "AES-256-GCM",
+            kdf: "PBKDF2-SHA256",
+            iterations: 310000,
+            salt: toBase64(salt),
+            iv: toBase64(iv),
+            data: toBase64(
+                new Uint8Array(encryptedData)
+            )
+        };
+
+        document.getElementById("encrypted").value =
+            JSON.stringify(packageData);
+
+        document.getElementById("status").textContent =
+            "SUCCESS: Message encrypted successfully.";
+
+    } catch (error) {
+
+        document.getElementById("status").textContent =
+            "ERROR: " + error.message;
+    }
+}
+
+// ==================================
+// WHATSAPP SENDING
+// ==================================
+
+function sendWhatsApp(message) {
+
+    if (!message || !message.trim()) {
+        alert("Please write a message first.");
+        return;
+    }
+
+    const url =
+        "https://wa.me/?text=" +
+        encodeURIComponent(message);
+
+    window.location.href = url;
+}
+
+// NORMAL MESSAGE TO WHATSAPP
+
+function sendNormalWhatsApp() {
+
+    const message =
+        document.getElementById("message").value;
+
+    sendWhatsApp(message);
+}
+
+// ENCRYPTED MESSAGE TO WHATSAPP
+
+function sendEncryptedWhatsApp() {
+
+    const message =
+        document.getElementById("encrypted").value;
+
+    sendWhatsApp(message);
+}
+
+// ==================================
+// SMS SENDING
+// ==================================
+
+function sendSMS(message) {
+
+    if (!message || !message.trim()) {
+        alert("Please write a message first.");
+        return;
+    }
+
+    const url =
+        "sms:?body=" + encodeURIComponent(message);
+
+    window.location.href = url;
+}
+
+// NORMAL MESSAGE TO SMS
+
+function sendNormalSMS() {
+
+    const message =
+        document.getElementById("message").value;
+
+    sendSMS(message);
+}
+
+// ENCRYPTED MESSAGE TO SMS
+
+function sendEncryptedSMS() {
+
+    const message =
+        document.getElementById("encrypted").value;
+
+    sendSMS(message);
+}
+
+// ==================================
+// COPY FUNCTION
+// ==================================
+
+async function copyTextFrom(id) {
+
+    const message =
+        document.getElementById(id).value;
+
+    if (!message.trim()) {
+        alert("Nothing to copy.");
+        return;
+    }
+
+    try {
+
+        await navigator.clipboard.writeText(message);
+
+        document.getElementById("status").textContent =
+            "Message copied successfully.";
+
+    } catch (error) {
+
+        document.getElementById("status").textContent =
+            "Copy unavailable. Select and copy manually.";
+    }
+}
+
+// ==================================
+// DECRYPT MESSAGE
+// ==================================
+
+async function decryptMessage() {
+
+    try {
+
+        if (!window.crypto || !crypto.subtle) {
+            throw new Error(
+                "Secure HTTPS connection is required."
+            );
+        }
+
+        const encryptedText =
+            document.getElementById("ciphertext").value;
+
+        const password =
+            document.getElementById("decryptPassword").value;
+
+        if (!encryptedText || !password) {
+            throw new Error(
+                "Enter encrypted message and password."
+            );
+        }
+
+        const packageData = JSON.parse(encryptedText);
+
+        if (
+            packageData.version !== 1 ||
+            packageData.algorithm !== "AES-256-GCM" ||
+            packageData.kdf !== "PBKDF2-SHA256" ||
+            packageData.iterations !== 310000
+        ) {
+            throw new Error("Invalid encrypted package.");
+        }
+
+        const salt = fromBase64(packageData.salt);
+        const iv = fromBase64(packageData.iv);
+        const data = fromBase64(packageData.data);
+
+        if (
+            salt.length !== 16 ||
+            iv.length !== 12 ||
+            data.length < 16
+        ) {
+            throw new Error("Invalid encryption data.");
+        }
+
+        const key = await createKey(password, salt);
+
+        const decryptedData = await crypto.subtle.decrypt(
+            {
+                name: "AES-GCM",
+                iv: iv
+            },
+            key,
+            data
+        );
+
+        const decoder = new TextDecoder("utf-8", {
+            fatal: true
+        });
+
+        document.getElementById("decrypted").value =
+            decoder.decode(decryptedData);
+
+        document.getElementById("status").textContent =
+            "SUCCESS: Message decrypted successfully.";
+
+    } catch (error) {
+
+        document.getElementById("decrypted").value = "";
+
+        document.getElementById("status").textContent =
+            "FAILED: Wrong password or invalid message.";
+    }
+}
+
+</script>
+
+</body>
+</html>
