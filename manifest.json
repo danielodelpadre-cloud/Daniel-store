@@ -1,0 +1,21 @@
+
+{
+  "id": "./",
+  "name": "Secure Chat",
+  "short_name": "Secure Chat",
+  "description": "Private message encryption application",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101827",
+  "theme_color": "#101827",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
